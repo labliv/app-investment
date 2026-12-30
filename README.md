@@ -1,43 +1,38 @@
-# 📱 Application — Suivi d'Épargne
+# 📱 App Investment
 
-Application web avec **5 onglets** alimentés par les vraies données du Google Sheet « Mon épargne » : Vue d'ensemble (total, versements, retraits, PnL global € et %), Comptes, Positions, Historique (courbe + tableau annuel), Sorties.
+**Votre épargne, en un coup d'œil.** Une appli web connectée en temps réel à votre Google Sheet : patrimoine global, performance, comptes et positions, le tout dans une interface claire et moderne.
 
-## ▶️ Lancer en local
+## 🌐 En ligne
 
-```bash
-cd App
-# Créer un fichier .env contenant exactement ces deux lignes :
-#   API_URL=https://script.google.com/macros/s/.../exec
-#   API_KEY=ta-cle-secrete
-python3 server.py         # puis ouvrir http://localhost:8000
-```
+L'appli est déployée sur **GitHub Pages** (branche `main`, racine) :
 
-- `API_URL` : URL de la Web App Apps Script (fichier `API-url.txt` du Drive, hors Git)
-- `API_KEY` : clé secrète (`?cle=...`), lue **côté serveur uniquement** via l'environnement / `.env` — jamais dans le code, ni dans le navigateur, ni dans Git
-- `PORT` : port d'écoute (optionnel, `8000` par défaut)
-- Le fichier `.env` est ignoré par Git (`.gitignore`) : il ne sera jamais commité ni pushé
+👉 `https://labliv.github.io/app-investment/`
 
-Aucune dépendance à installer : Python 3 (bibliothèque standard uniquement).
+Au premier lancement, saisir l'URL de l'API et la clé (elles sont stockées uniquement dans le navigateur de l'appareil, jamais envoyées ailleurs que vers l'API Google). Par mesure de sécurité, seul l'utilisateur qui doit avoir accès aux données à connaissance de l'URL et de la clé API.
 
 ## 🧱 Structure
 
-| Fichier | Rôle |
+| Chemin | Rôle |
 |---|---|
-| `server.py` | Serveur local : sert `` et fait proxy `GET /api/data` vers l'API Google (clé injectée côté serveur) |
 | `index.html` | Page unique + onglets (Vue d'ensemble, Comptes, Positions, Historique, Sorties) |
-| `styles.css` | Design tokens (palette nuit/clair du cahier des charges) + composants (cartes, barres, courbe SVG, tableaux) |
 | `app.js` | Appel à `/api/data`, navigation entre les 5 écrans, gestion des erreurs, bascule de thème |
-| `prototype.html` | Prototype validé (référence design, toutes les pages mockées) |
-| `script-api.gs` | Script de l'API Apps Script (déployé côté Google) |
-| `cahier-des-charges.md` | Source de vérité du projet |
+| `styles.css` | Design tokens (palette nuit/clair) + composants (cartes, barres, courbe SVG, tableaux) |
+| `world-map.js` | Tracés SVG des pays pour la carte du monde |
+| `img/` | Images (favicon, logo panda) |
+| `dev/` | Outils de développement local (serveur `server.py`, `.env`, prototype, cahier des charges, script Apps Script) — non servis par Pages. Pour faire tourner l'appli en local, voir le dépôt `Projects/Epargne` |
 
 ## ⚠️ Gestion des erreurs
 
 - API injoignable, réponse illisible, HTTP 5xx → message « API injoignable »
 - Clé invalide (`{erreur: true}` renvoyé par l'API) → « Accès refusé »
-- `API_URL` / `API_KEY` manquants → message de configuration explicite (créer `.env`, voir ci-dessus)
+- Configuration manquante côté appareil → écran de saisie de l'URL API et de la clé au premier lancement
 
-## 🔎 Vérification rapide
+## 🚀 Déploiement
 
-Ouvrir http://localhost:8000, parcourir les 5 onglets et voir ses vraies données à jour.
-On peut aussi tester le proxy seul : `curl http://localhost:8000/api/data`.
+Chaque modification : copier les fichiers du site à la racine, puis :
+
+```bash
+git add -A && git commit -m "mise a jour" && git push
+```
+
+Le site est reconstruit automatiquement (Settings → Pages → branche `main`, dossier `/`).
