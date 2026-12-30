@@ -1,0 +1,7 @@
+# Secret local — jamais dans Git
+.env
+
+# Divers
+__pycache__/
+*.pyc
+.DS_Store

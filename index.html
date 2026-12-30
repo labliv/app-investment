@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>labliv investment</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="nuit">
+<header>
+  <div class="header-inner">
+  <div class="brand">
+    <span class="logo"><img src="img/panda.png" alt="Panda" width="30" height="30"></span>
+    <h1>Investment</h1>
+  </div>
+  <nav id="nav" style="display:none">
+    <button data-p="apercu" class="actif" type="button">Accueil</button>
+    <button data-p="comptes" type="button">Comptes</button>
+    <button data-p="historique" type="button">Historique</button>
+    <button data-p="sorties" type="button">Mouvements</button>
+    <button data-p="positions" type="button">Cash flow</button>
+  </nav>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème">☀️</button>
+  <div class="header-patrimoine" id="headerPatrimoine" style="display:none">
+    <span class="hp-icon" aria-hidden="true">💼</span>
+    <span class="hp-text">
+      <span class="hp-brand">labliv</span>
+      <span class="hp-total" id="hpTotal">—</span>
+    </span>
+    <button class="hp-blur" id="blurBtn" type="button" aria-label="Flouter le patrimoine" title="Flouter / afficher le patrimoine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  </div>
+</header>
+<main id="app">
+  <div class="page">
+    <div class="loader">
+      <div class="loader-stage">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <img src="img/panda.png" alt="" class="loader-panda">
+      </div>
+      <p>Patiente un peu petit panda</p>
+    </div>
+  </div>
+</main>
+<footer>Lecture seule · données du Google Sheet « Mon épargne »</footer>
+<div id="tooltip" class="tooltip" style="display:none"></div>
+<script src="world-map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suivi d'Épargne</title>
+<style>
+  :root {
+    --bg: #f7f8fc; --surface: #ffffff; --accent: #5b3fd6; --accent2: #3d4a8f;
+    --text: #1a1d33; --muted: #5a5f7d; --pos: #14915e; --neg: #d63a5a;
+    --border: #e2e4f0; --hero1: #5b3fd6; --hero2: #1e2a5e;
+  }
+  [data-theme="nuit"] {
+    --bg: #0d1126; --surface: #161b34; --accent: #7c5cff; --accent2: #3d4a8f;
+    --text: #e8eaf6; --muted: #8b91b5; --pos: #22c58b; --neg: #ff5c7a;
+    --border: #262d4d; --hero1: #7c5cff; --hero2: #20264f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; transition: background .3s, color .3s; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 22px 28px 14px; max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 1rem; font-weight: 700; letter-spacing: .3px; }
+  .theme-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 7px 16px; cursor: pointer; font-size: .82rem; }
+
+  /* Onglets */
+  nav { display: flex; gap: 6px; max-width: 1000px; margin: 0 auto; padding: 0 28px 18px; flex-wrap: wrap; }
+  nav button { background: transparent; border: none; color: var(--muted); padding: 9px 18px; border-radius: 30px; cursor: pointer; font-size: .9rem; font-weight: 600; }
+  nav button.actif { background: var(--accent); color: #fff; }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 0 28px 48px; }
+  .maj { font-size: .72rem; color: var(--muted); margin-bottom: 18px; }
+  .hero { background: linear-gradient(135deg, var(--hero1), var(--hero2)); border-radius: 24px; padding: 36px 32px; margin-bottom: 16px; color: #fff; }
+  .hero .label { color: rgba(255,255,255,.75); }
+  .hero .total { font-size: 3rem; font-weight: 800; letter-spacing: -1px; margin: 8px 0 14px; }
+  .badge { display: inline-block; background: rgba(255,255,255,.15); border-radius: 30px; padding: 8px 18px; font-size: .95rem; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px 22px; }
+  .label { font-size: .68rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 6px; }
+  .val { font-size: 1.35rem; font-weight: 700; }
+  .sub { font-size: .8rem; margin-top: 4px; color: var(--muted); }
+  .pos { color: var(--pos); } .neg { color: var(--neg); }
+  .section-title { font-size: .95rem; font-weight: 700; margin: 6px 0 12px; display: flex; justify-content: space-between; align-items: baseline; }
+  .section-title small { color: var(--muted); font-weight: 400; font-size: .75rem; }
+  .acc { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px 22px; margin-bottom: 12px; }
+  .acc-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 10px; }
+  .acc-head .val { font-size: 1.1rem; }
+  .bar { height: 8px; border-radius: 6px; background: var(--border); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .acc-detail { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+  /* Graphique historique (SVG) */
+  .courbe { width: 100%; height: 260px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { text-align: right; font-size: .68rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--border); }
+  th:first-child { text-align: left; }
+  td { text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+  td:first-child { text-align: left; font-weight: 600; }
+  .cfg input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 12px; font-size: .9rem; }
+  .cfg label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+  button.cta { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 12px 20px; font-size: 1rem; cursor: pointer; width: 100%; }
+  .err { border-color: var(--neg); }
+  footer { text-align: center; color: var(--muted); font-size: .72rem; padding: 20px; }
+</style>
+</head>
+<body data-theme="nuit">
+<header>
+  <h1>💼 Suivi d'Épargne</h1>
+  <button class="theme-btn" id="themeBtn">☀️ Clair</button>
+</header>
+<nav id="nav" style="display:none">
+  <button data-p="apercu" class="actif">Vue d'ensemble</button>
+  <button data-p="comptes">Comptes</button>
+  <button data-p="positions">Positions</button>
+  <button data-p="historique">Historique</button>
+  <button data-p="sorties">Sorties</button>
+</nav>
+<main id="app">
+  <div class="card cfg">
+    <h2>Configuration</h2><br>
+    <label>URL de l'API (finissant par /exec)</label>
+    <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <label>Clé secrète (paramètre cle)</label>
+    <input id="apiKey" type="password" placeholder="x...">
+    <button class="cta" onclick="saveCfg()">Se connecter</button>
+    <p id="cfgErr" style="color:var(--neg);font-size:.85rem;margin-top:8px;"></p>
+  </div>
+</main>
+<footer>Prototype de test — lecture seule sur le Google Sheet</footer>
+<script>
+const LS = 'epargne_cfg';
+let DATA = null, PAGE = 'apercu';
+function cfg() { try { return JSON.parse(localStorage.getItem(LS)); } catch { return null; } }
+document.getElementById('themeBtn').onclick = () => {
+  const b = document.body, n = b.dataset.theme === 'nuit';
+  b.dataset.theme = n ? 'clair' : 'nuit';
+  document.getElementById('themeBtn').textContent = n ? '🌙 Nuit' : '☀️ Clair';
+};
+document.querySelectorAll('#nav button').forEach(btn => btn.onclick = () => {
+  PAGE = btn.dataset.p;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('actif', b === btn));
+  render();
+});
+function saveCfg() {
+  localStorage.setItem(LS, JSON.stringify({
+    url: document.getElementById('apiUrl').value.trim(),
+    key: document.getElementById('apiKey').value.trim()
+  }));
+  load();
+}
+function fmt(n) { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0); }
+function sign(n) { return (n >= 0 ? '+' : '') + fmt(n); }
+function pctStr(v) { return v == null ? '' : (v >= 0 ? '+' : '') + (Math.round(v * 10000) / 100).toLocaleString('fr-FR') + ' %'; }
+function pnlHtml(v, pct) {
+  const cls = (v || 0) >= 0 ? 'pos' : 'neg';
+  return `<span class="${cls}">${sign(v || 0)}${pct != null ? ` <small>(${pctStr(pct)})</small>` : ''}</span>`;
+}
+
+/* ---------- Pages ---------- */
+function pageApercu(d) {
+  const g = (d.synthese || []).find(x => x.Type === 'Global') || {};
+  let html = `<div class="hero">
+    <p class="label">Patrimoine total</p>
+    <p class="total">${fmt(g['Portefeuille'])}</p>
+    <span class="badge">${pnlHtml(g['PnL € global'], g['PnL % global'])}</span>
+  </div>`;
+  const cards = [
+    ['Versements nets', fmt(g['Versement'] - g['Retrait']), `${fmt(g['Versement'])} versés · ${fmt(g['Retrait'])} retirés`],
+    ['PnL positions', pnlHtml(g['PnL € positions'], g['PnL % positions']), 'hors cash et intérêts'],
+    ['PnL brut', pnlHtml(g['PnL € brut'], g['PnL % brut']), 'avant fiscalité']
+  ];
+  html += '<div class="grid">' + cards.map(([l, v, s]) =>
+    `<div class="card"><p class="label">${l}</p><p class="val">${v}</p><p class="sub">${s}</p></div>`).join('') + '</div>';
+  const comptes = (d.synthese || []).filter(x => x.Type !== 'Global');
+  if (comptes.length) {
+    const total = comptes.reduce((a, x) => a + (x['Portefeuille'] || 0), 0) || 1;
+    html += `<div class="section-title">Répartition par compte</div>`;
+    html += comptes.map(x => {
+      const v = x['Portefeuille'] || 0, share = Math.round(v / total * 100);
+      return `<div class="acc"><div class="acc-head"><span><strong>${x['Type']}</strong> <small style="color:var(--muted)">${share} %</small></span>
+        <span class="val">${fmt(v)} ${pnlHtml(x['PnL € global'], x['PnL % global'])}</span></div>
+        <div class="bar"><i style="width:${share}%"></i></div></div>`;
+    }).join('');
+  }
+  return html;
+}
+function pageComptes(d) {
+  const comptes = (d.synthese || []).filter(x => x.Type !== 'Global');
+  if (!comptes.length) return '<p>Aucune donnée.</p>';
+  return `<div class="section-title">Détail par compte</div>` + comptes.map(x => `<div class="acc">
+    <div class="acc-head"><span><strong>${x['Type']}</strong></span><span class="val">${fmt(x['Portefeuille'])}</span></div>
+    <div class="acc-detail">Titres : ${fmt(x['Position titres'])} · Versements : ${fmt(x['Versement'])} · Retraits : ${fmt(x['Retrait'])}</div>
+    <div class="acc-detail">PnL global : ${pnlHtml(x['PnL € global'], x['PnL % global'])} · Positions : ${pnlHtml(x['PnL € positions'], x['PnL % positions'])}</div>
+  </div>`).join('');
+}
+function pagePositions(d) {
+  const p = d.positions || [];
+  if (!p.length) return '<p>Aucune position.</p>';
+  return `<div class="section-title">Positions <small>${p.length} lignes</small></div>` + p.map(x => `<div class="acc">
+    <div class="acc-head"><span><strong>${x['Valeur']}</strong></span>
+    <span>${fmt(x['Montant'])} ${pnlHtml(x['+/- latente'], x['+/- %'])}</span></div>
+    <div class="acc-detail">${x['Type']} · ${x['Quantité']} × ${x['Cours']} € (PRU ${x['Prix de revient']} €)</div>
+  </div>`).join('');
+}
+function pageHistorique(d) {
+  const h = d.historique || [];
+  if (!h.length) return '<p>Aucun historique.</p>';
+  const annees = [...new Set(h.map(x => x['Année']))].sort();
+  const global = annees.map(a => {
+    const lignes = h.filter(x => x['Année'] === a);
+    return { annee: a, fin: lignes.reduce((s, x) => s + (x['Portefeuille 31/12'] || 0), 0),
+             pnl: lignes.reduce((s, x) => s + (x['PnL € annuel'] || 0), 0) };
+  });
+  // Courbe SVG du patrimoine par année
+  const W = 800, H = 220, P = 30;
+  const max = Math.max(...global.map(g => g.fin)) || 1;
+  const xs = i => P + (i * (W - 2 * P)) / Math.max(global.length - 1, 1);
+  const ys = v => H - P - (v / max) * (H - 2 * P);
+  const pts = global.map((g, i) => `${xs(i)},${ys(g.fin)}`).join(' ');
+  const aire = `${P},${H - P} ${pts} ${xs(global.length - 1)},${H - P}`;
+  const svg = `<svg class="courbe" viewBox="0 0 ${W} ${H}">
+    <polygon points="${aire}" fill="var(--accent)" opacity=".15"/>
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+    ${global.map((g, i) => `<circle cx="${xs(i)}" cy="${ys(g.fin)}" r="5" fill="var(--accent)"/>
+      <text x="${xs(i)}" y="${ys(g.fin) - 12}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">${fmt(g.fin)}</text>
+      <text x="${xs(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${g.annee}</text>`).join('')}
+  </svg>`;
+  // Table annuelle par type
+  let t = `<div class="section-title">Par année et par compte</div><div class="card"><table>
+    <tr><th>Année</th><th>Compte</th><th>31/12</th><th>Versements</th><th>Retraits</th><th>PnL annuel</th></tr>`;
+  h.forEach(x => { t += `<tr><td>${x['Année']}</td><td>${x['Type']}</td><td>${fmt(x['Portefeuille 31/12'])}</td>
+    <td>${fmt(x['Versement'])}</td><td>${fmt(x['Retrait'])}</td><td>${pnlHtml(x['PnL € annuel'], x['PnL % annuel'])}</td></tr>`; });
+  t += '</table></div>';
+  return svg + t;
+}
+function pageSorties(d) {
+  const s = d.sortiesPosition || [];
+  if (!s.length) return '<p>Aucune sortie.</p>';
+  return `<div class="section-title">Sorties de position <small>${s.length} lignes</small></div><div class="card"><table>
+    <tr><th>Année</th><th>Compte</th><th>Valeur</th><th>Montant</th><th>+/- brut</th><th>+/- net</th></tr>` +
+    s.map(x => `<tr><td>${x['Année']}</td><td>${x['Type']}</td><td>${x['Valeur']}</td><td>${fmt(x['Montant'])}</td>
+      <td>${pnlHtml(x['Brut + / -'], x['Brut %'])}</td><td>${pnlHtml(x['Net + / -'], x['Net %'])}</td></tr>`).join('') +
+    '</table></div>';
+}
+function render() {
+  if (!DATA) return;
+  const d = DATA;
+  const maj = d.derniereMiseAJour ? new Date(d.derniereMiseAJour) : null;
+  const pages = { apercu: pageApercu, comptes: pageComptes, positions: pagePositions, historique: pageHistorique, sorties: pageSorties };
+  document.getElementById('app').innerHTML =
+    (maj ? `<p class="maj">Dernière mise à jour du sheet : ${maj.toLocaleString('fr-FR')}</p>` : '') +
+    (pages[PAGE] || pageApercu)(d);
+}
+function load() {
+  const c = cfg(); const app = document.getElementById('app');
+  if (!c || !c.url) return;
+  app.innerHTML = '<div class="card"><p class="label">Chargement…</p></div>';
+  fetch(c.url + '?cle=' + encodeURIComponent(c.key))
+    .then(r => r.json())
+    .then(d => {
+      if (d.erreur) throw new Error(d.message || 'Accès refusé');
+      DATA = d;
+      document.getElementById('nav').style.display = 'flex';
+      render();
+    })
+    .catch(e => {
+      document.getElementById('nav').style.display = 'none';
+      app.innerHTML = `<div class="card err"><p class="label">Erreur</p><p>${e.message}</p>
+        <p class="label" style="margin-top:12px">Vérifiez l'URL, la clé et le déploiement Apps Script.</p>
+        <button class="cta" onclick="localStorage.removeItem('${LS}');location.reload()">Reconfigurer</button></div>`;
+    });
+}
+load();
+</script>
+</body>
+</html>
