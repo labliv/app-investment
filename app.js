@@ -782,7 +782,7 @@ function renderErreur(message) {
 // En local : serveur Python (/api/data, clé dans .env).
 // Sur GitHub Pages : fonction Netlify distante (CORS autorisée, clé côté serveur).
 // Sur Netlify : /api/data est redirigé vers /.netlify/functions/data (netlify.toml).
-const NETLIFY_FUNCTION_URL = 'https://luxury-trifle-767b6c.netlify.app/.netlify/functions/data';
+const NETLIFY_FUNCTION_URL = 'https://labliv-investment.netlify.app/.netlify/functions/data';
 const API_ENDPOINT =
   (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.endsWith('netlify.app'))
   ? '/api/data'
