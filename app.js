@@ -779,11 +779,20 @@ function renderErreur(message) {
     </div></div>`;
 }
 
-fetch('/api/data')
+// En local : serveur Python (/api/data, clé dans .env).
+// Sur GitHub Pages : fonction Netlify distante (CORS autorisée, clé côté serveur).
+// Sur Netlify : /api/data est redirigé vers /.netlify/functions/data (netlify.toml).
+const NETLIFY_FUNCTION_URL = 'https://luxury-trifle-767b6c.netlify.app/.netlify/functions/data';
+const API_ENDPOINT =
+  (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.endsWith('netlify.app'))
+  ? '/api/data'
+  : NETLIFY_FUNCTION_URL;
+
+fetch(API_ENDPOINT)
   .then(async (response) => {
     let data;
     try { data = await response.json(); }
-    catch { throw new Error("Réponse illisible du serveur local."); }
+    catch { throw new Error("Réponse illisible du serveur."); }
     if (!response.ok || data.erreur) {
       throw new Error(data.message || (response.status === 403 ? 'Accès refusé : clé API invalide.' : `Erreur HTTP ${response.status}.`));
     }
